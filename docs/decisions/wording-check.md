@@ -18,8 +18,9 @@ sources:
   - id: wording-script
     resource: ../../scripts/check-wording.ts
     title: "The wording check"
-status: draft
+status: stable
 generated: { by: "claude-code/claude-opus-5-6", at: "2026-12-23T15:56:24Z" }
+verified: { by: "human:jjloneman", at: "2026-12-23T16:11:51Z" }
 ---
 
 # How CI gets Impeccable's files

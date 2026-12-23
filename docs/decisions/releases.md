@@ -16,8 +16,9 @@ sources:
   - id: release-workflow
     resource: ../../.github/workflows/release.yml
     title: "The release workflow"
-status: draft
+status: stable
 generated: { by: "claude-code/claude-opus-5-6", at: "2026-12-23T16:11:27Z" }
+verified: { by: "human:jjloneman", at: "2026-12-23T16:11:51Z" }
 ---
 
 # What a release means here

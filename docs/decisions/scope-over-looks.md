@@ -12,8 +12,9 @@ sources:
   - id: skill
     resource: ../../skills/design-pass/SKILL.md
     title: "The skill"
-status: draft
+status: stable
 generated: { by: "claude-code/claude-opus-5-6", at: "2026-12-23T15:43:05Z" }
+verified: { by: "human:jjloneman", at: "2026-12-23T16:11:51Z" }
 ---
 
 # The skill ships for staying in its target
