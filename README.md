@@ -57,6 +57,9 @@ ln -s "$PWD/design-pass/skills/design-pass" ~/.claude/skills/design-pass
 - **For one project only,** link or copy the folder into that project's
   `.claude/skills/` instead.
 - **A copy works too,** since the folder carries its own license and notice.
+- **Claude Code may ask before the skill opens its own files,** since a linked
+  folder's files sit outside your project. Say yes. A copy inside the project
+  doesn't ask.
 - **To upload it to claude.ai or the Skills API,** delete the `argument-hint`
   line from `SKILL.md` first. Only Claude Code accepts that field, and
   [the others reject the whole skill](https://code.claude.com/docs/en/skills#using-skill-frontmatter-outside-claude-code)
