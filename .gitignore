@@ -1,0 +1,10 @@
+.claude/settings.local.json
+.claude/worktrees/
+.DS_Store
+.eslintcache
+
+# The clone of Impeccable `pnpm check:wording` reads, and a killed fetch's
+# leftovers.
+.impeccable*/
+coverage/
+node_modules/

@@ -1,4 +1,3 @@
-import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   mkdirSync,
@@ -10,13 +9,14 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, test } from "node:test";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import {
   checkWording,
   cleanGitEnvironment,
   collectRuns,
   findShared,
+  main,
   toWords,
 } from "./check-wording.ts";
 
@@ -50,6 +50,15 @@ function writeJson(file: string, value: unknown): void {
   writeFileSync(path.join(root, file), JSON.stringify(value));
 }
 
+/**
+ * Writes the made-up skill's one file.
+ *
+ * @param text - The whole file.
+ */
+function writeSkill(text: string): void {
+  writeFileSync(path.join(root, "skills/design-pass/SKILL.md"), text);
+}
+
 /** Writes a `sources.json` that matches upstream, but for the overrides. */
 function writeSources({
   hash: recorded = hash,
@@ -59,10 +68,13 @@ function writeSources({
 }: {
   /** The hash to record for the one used file. */
   hash?: string;
+
   /** The upstream paths to list as ignored. */
   paths?: string[];
+
   /** The commit to record. */
   sha?: string;
+
   /** The upstream folder to record. */
   tree?: string;
 } = {}): void {
@@ -71,15 +83,6 @@ function writeSources({
     ignored: [{ paths, reason: "unused" }],
     upstream: { commit: sha, release: "v1", repo: "x", tree },
   });
-}
-
-/**
- * Writes the made-up skill's one file.
- *
- * @param text - The whole file.
- */
-function writeSkill(text: string): void {
-  writeFileSync(path.join(root, "skills/design-pass/SKILL.md"), text);
 }
 
 /*
@@ -91,13 +94,16 @@ beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), "design-pass-wording-"));
   git("init", "--quiet");
   mkdirSync(path.join(clone, "skill"));
+
   writeFileSync(
     path.join(clone, "skill/a.md"),
-    "The quick <!-- note --> brown fox doesn't jump, today.\n",
+    "The quick <!-- note --> brown fox doesn't jump, today.\n"
   );
+
   writeFileSync(path.join(clone, "skill/b.md"), "Short.\n");
   git("add", ".");
   hash = git("rev-parse", ":skill/a.md");
+
   commit = git(
     "-c",
     "user.name=t",
@@ -106,8 +112,9 @@ beforeEach(() => {
     "commit-tree",
     git("write-tree"),
     "-m",
-    "x",
+    "x"
   );
+
   mkdirSync(path.join(root, "skills/design-pass"), { recursive: true });
   mkdirSync(path.join(root, "scripts"));
   writeFileSync(path.join(root, "skills/design-pass/LICENSE"), "x\n");
@@ -117,12 +124,13 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   rmSync(clone, { force: true, recursive: true });
   rmSync(root, { force: true, recursive: true });
 });
 
 test("words ignore case, punctuation, apostrophes and comments", () => {
-  assert.deepEqual(toWords("Don’t <!-- a b -->STOP, it's 4.5:1."), [
+  expect(toWords("Don’t <!-- a b -->STOP, it's 4.5:1.")).toEqual([
     "dont",
     "stop",
     "its",
@@ -135,19 +143,20 @@ test("words ignore case, punctuation, apostrophes and comments", () => {
 test("shared runs are joined into the longest stretch", () => {
   const runs = collectRuns(["one two three four five six seven"]);
 
-  assert.deepEqual(
-    findShared("zero One, two three FOUR five six. eight", runs),
-    ["one two three four five six"],
-  );
-  assert.deepEqual(findShared("one two three four", runs), []);
-  assert.deepEqual(findShared("three four five six seven", runs), [
+  expect(findShared("zero One, two three FOUR five six. eight", runs)).toEqual([
+    "one two three four five six",
+  ]);
+
+  expect(findShared("one two three four", runs)).toEqual([]);
+
+  expect(findShared("three four five six seven", runs)).toEqual([
     "three four five six seven",
   ]);
 });
 
 test("a clean skill passes", () => {
-  assert.deepEqual(checkWording(clone, root), []);
-  assert.equal(spawnSync("node", [SCRIPT, clone, root]).status, 0);
+  expect(checkWording(clone, root)).toEqual([]);
+  expect(spawnSync("node", [SCRIPT, clone, root]).status).toBe(0);
 });
 
 test("shared wording fails unless it's allowed", () => {
@@ -155,52 +164,54 @@ test("shared wording fails unless it's allowed", () => {
 
   const phrase = "the quick brown fox doesnt";
 
-  assert.deepEqual(checkWording(clone, root), [
+  expect(checkWording(clone, root)).toEqual([
     `SKILL.md: shared with upstream: ${phrase}`,
   ]);
-  assert.equal(spawnSync("node", [SCRIPT, clone, root]).status, 1);
+
+  expect(spawnSync("node", [SCRIPT, clone, root]).status).toBe(1);
   writeJson("scripts/allowed-phrases.json", { [phrase]: "a reason" });
-  assert.deepEqual(checkWording(clone, root), []);
+  expect(checkWording(clone, root)).toEqual([]);
 });
 
 test("the credit line isn't compared", () => {
   writeSkill(
     "_Adapted and modified from Impeccable `v1` (Apache 2.0): " +
-      "`the/quick/brown/fox/doesnt`. See NOTICE.md._\n",
+      "`the/quick/brown/fox/doesnt`. See NOTICE.md._\n"
   );
-  assert.deepEqual(checkWording(clone, root), []);
+
+  expect(checkWording(clone, root)).toEqual([]);
 });
 
 test("an allowed phrase nothing uses fails", () => {
   writeJson("scripts/allowed-phrases.json", { "not used": "a reason" });
-  assert.match(checkWording(clone, root).join(), /no longer needed/u);
+  expect(checkWording(clone, root).join()).toMatch(/no longer needed/u);
 });
 
 test("sources.json must match upstream", () => {
   writeSources({ hash: "0".repeat(40) });
-  assert.match(checkWording(clone, root).join(), /wrong path or hash/u);
+  expect(checkWording(clone, root).join()).toMatch(/wrong path or hash/u);
   writeSources({ paths: [] });
-  assert.match(checkWording(clone, root).join(), /neither used nor ignored/u);
+  expect(checkWording(clone, root).join()).toMatch(/neither used nor ignored/u);
   writeSources({ paths: ["skill/b.md", "skill/gone.md"] });
-  assert.match(checkWording(clone, root).join(), /ignores a missing file/u);
+  expect(checkWording(clone, root).join()).toMatch(/ignores a missing file/u);
   writeSources({ paths: ["skill/a.md", "skill/b.md"] });
-  assert.match(checkWording(clone, root).join(), /listed more than once/u);
+  expect(checkWording(clone, root).join()).toMatch(/listed more than once/u);
 });
 
 test("a git hook's variables don't redirect the check", () => {
   const other = path.join(root, "other");
 
   mkdirSync(other);
-  process.env["GIT_DIR"] = other;
-  process.env["GIT_INDEX_FILE"] = path.join(other, "index");
+  process.env.GIT_DIR = other;
+  process.env.GIT_INDEX_FILE = path.join(other, "index");
 
   try {
     git("add", ".");
-    assert.deepEqual(checkWording(clone, root), []);
-    assert.deepEqual(readdirSync(other), []);
+    expect(checkWording(clone, root)).toEqual([]);
+    expect(readdirSync(other)).toEqual([]);
   } finally {
-    delete process.env["GIT_DIR"];
-    delete process.env["GIT_INDEX_FILE"];
+    delete process.env.GIT_DIR;
+    delete process.env.GIT_INDEX_FILE;
   }
 });
 
@@ -208,17 +219,39 @@ test("a symlinked path still runs the check", () => {
   const link = path.join(root, "link");
 
   symlinkSync(import.meta.dirname, link);
-  assert.equal(
-    spawnSync("node", [path.join(link, "check-wording.ts")]).status,
-    2,
+
+  expect(spawnSync("node", [path.join(link, "check-wording.ts")]).status).toBe(
+    2
   );
 });
 
 test("not being able to check exits 2, never 0", () => {
-  assert.equal(spawnSync("node", [SCRIPT]).status, 2);
-  assert.equal(spawnSync("node", [SCRIPT, "/nowhere", root]).status, 2);
+  expect(spawnSync("node", [SCRIPT]).status).toBe(2);
+  expect(spawnSync("node", [SCRIPT, "/nowhere", root]).status).toBe(2);
   writeSources({ sha: "0".repeat(40) });
-  assert.equal(spawnSync("node", [SCRIPT, clone, root]).status, 2);
+  expect(spawnSync("node", [SCRIPT, clone, root]).status).toBe(2);
   writeSources({ tree: "gone/" });
-  assert.equal(spawnSync("node", [SCRIPT, clone, root]).status, 2);
+  expect(spawnSync("node", [SCRIPT, clone, root]).status).toBe(2);
+});
+
+test("the result is printed, and is also the exit code", () => {
+  const error = vi.spyOn(console, "error").mockReturnValue();
+  const log = vi.spyOn(console, "log").mockReturnValue();
+
+  expect(main([clone, root])).toBe(0);
+  expect(log).toHaveBeenLastCalledWith("Wording: ok");
+  expect(error).not.toHaveBeenCalled();
+  writeSkill("The quick brown fox doesn't rest.\n");
+  expect(main([clone, root])).toBe(1);
+  expect(log).toHaveBeenLastCalledWith("Wording: failed");
+
+  expect(error).toHaveBeenCalledExactlyOnceWith(
+    "SKILL.md: shared with upstream: the quick brown fox doesnt"
+  );
+
+  expect(main([])).toBe(2);
+  expect(main(["/nowhere"])).toBe(2);
+  writeSources({ tree: "gone/" });
+  expect(main([clone, root])).toBe(2);
+  expect(log).toHaveBeenLastCalledWith("Wording: not checked");
 });

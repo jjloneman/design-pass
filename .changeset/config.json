@@ -1,0 +1,9 @@
+{
+  "$schema": "../node_modules/@changesets/config/schema.json",
+  "access": "restricted",
+  "baseBranch": "main",
+  "changelog": "@jjloneman/jj-kit-changesets-changelog",
+  "commit": false,
+  "format": false,
+  "privatePackages": { "tag": true, "version": true }
+}

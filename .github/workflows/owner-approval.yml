@@ -1,0 +1,52 @@
+name: 🔏 Owner approval
+
+# A review reruns the check, so the version PR's verdict follows the owner's
+# latest review.
+on:
+  pull_request: {}
+  pull_request_review:
+    types: [dismissed, submitted]
+
+# Nothing by default; each job grants only what it uses.
+permissions: {}
+
+# The job's `name` is a required check in `.github/rulesets/main.json`, so
+# renaming it means updating the ruleset in the same PR.
+#
+# - No `concurrency` group: the job reads the reviews live, so any run's verdict
+#   is current, and a cancelled run could end up as the newest one, which is the
+#   only one a required check reads.
+jobs:
+  owner-approval:
+    name: 🔏 Owner approval
+    # Fails the version PR until the owner approves its latest commit; every
+    # other PR skips the job, which counts as passing.
+    #
+    # - `github.head_ref` isn't set on `pull_request_review`, so the condition
+    #   reads the event's PR.
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'changeset-release/main' }}
+    permissions:
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The action needs Node 26, and the runner's own is older.
+      #
+      # - No checkout: the action reads the PR through GitHub's API, so nothing
+      #   the PR changes but this file can change its verdict.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          package-manager-cache: false
+
+      # `approver-id` is who counts, as `gh api users/jjloneman --jq .id` prints
+      # it, since a login can be renamed and taken by someone else.
+      #
+      # - `version-branch` is the PR's own branch, so the `if:` above alone
+      #   picks which PRs are judged; a fixed name that fell out of step with it
+      #   would pass the version PR unapproved.
+      - uses: jjloneman/jj-kit/actions/owner-approval@ba6e12ee835cd3666d490be60c06e291ebf246b7 # owner-approval@0.1.1
+        with:
+          approver-id: "16791848"
+          approver-login: jjloneman
+          version-branch: ${{ github.event.pull_request.head.ref }}

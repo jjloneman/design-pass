@@ -1,0 +1,23 @@
+# Written by `okf init` from @jjloneman/okf-tools. Run it again to refresh it.
+# It keeps the workflow's and the job's names, the push branches and the
+# job's `with:` inputs, and rewrites the rest, comments included.
+name: 📋 OKF dashboard
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: {}
+
+# Nothing by default; the job grants what the called workflow's jobs ask
+# for, or GitHub fails the whole run before it starts.
+permissions: {}
+
+jobs:
+  dashboard:
+    name: 📋 OKF dashboard
+    permissions:
+      contents: read
+      issues: write
+    uses: jjloneman/okf-tools/.github/workflows/okf-dashboard.yml@aa27707158652e285ccb7c68f256a7517aa7120b # v0.9.0
+    with:
+      node-version: "26"

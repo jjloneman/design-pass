@@ -1,0 +1,76 @@
+name: 🚀 Release
+
+on:
+  push:
+    branches: [main]
+
+# Queue rather than cancel: a cancelled run could be the one on the version
+# PR's merge commit, which is the run that releases.
+concurrency:
+  cancel-in-progress: false
+  group: ${{ github.workflow }}
+
+# Nothing by default; each job grants only what it uses.
+permissions: {}
+
+jobs:
+  plan:
+    name: 📦 Plan
+    # Decides whether this run opens the version PR, releases or does nothing.
+    #
+    # - The package is private, so a release is a tag and a GitHub Release, with
+    #   nothing to build; see docs/decisions/releases.md.
+    outputs:
+      next: ${{ steps.pack.outputs.next }}
+      pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The tags, so Changesets sees which versions are already tagged.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-tags: true
+          persist-credentials: false
+
+      # Uncached, so nothing another job saved reaches a release.
+      - uses: jjloneman/jj-kit/actions/setup@e9d58c9565edc4ec2af2ec43e6e1b3497bcedcca # setup@0.2.0
+        with:
+          cache: false
+
+      - id: pack
+        uses: jjloneman/jj-kit/actions/pack-release@e9d58c9565edc4ec2af2ec43e6e1b3497bcedcca # pack-release@0.1.1
+
+  release:
+    name: 🦋 Version PR or release
+    needs: plan
+    if: ${{ needs.plan.outputs.next != 'none' }}
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The full history, since the changelog reads the commit that added each
+      # changeset.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Uncached and with `dependencies` alone, since this job can push: they
+      # hold only what a release runs.
+      - uses: jjloneman/jj-kit/actions/setup@e9d58c9565edc4ec2af2ec43e6e1b3497bcedcca # setup@0.2.0
+        with:
+          cache: false
+          install: root
+
+      # With pending changesets, opens or updates the version PR; once it's
+      # merged, tags the release and publishes its GitHub Release.
+      - uses: jjloneman/jj-kit/actions/version-or-release@e9d58c9565edc4ec2af2ec43e6e1b3497bcedcca # version-or-release@0.2.1
+        with:
+          assignee: jjloneman
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          next: ${{ needs.plan.outputs.next }}
+          pack-dir-artifact-id: ${{ needs.plan.outputs.pack-dir-artifact-id }}

@@ -14,12 +14,8 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import {
-  CREDIT_LINE,
-  isEntryPoint,
-  listFiles,
-  type Sources,
-} from "./check-format.ts";
+import { CREDIT_LINE, listFiles, type Sources } from "./check-format.ts";
+import { runScript } from "./run-script.ts";
 
 /** The exit code for "couldn't check", so it never reads as a pass. */
 const EXIT_UNCHECKED = 2;
@@ -31,121 +27,6 @@ const MAX_GIT_OUTPUT = 64 * 1024 * 1024;
 const RUN_LENGTH = 5;
 
 /**
- * Copies the environment without git's own variables. Git sets them for hooks,
- * and they would point a command at the hook's repo instead of its `-C` folder.
- */
-export function cleanGitEnvironment(): NodeJS.ProcessEnv {
-  return Object.fromEntries(
-    Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
-  );
-}
-
-/**
- * Splits text into lowercase words, dropping punctuation and comments.
- *
- * @param text - The text to split.
- */
-export function toWords(text: string): string[] {
-  return text
-    .replace(/<!--[\s\S]*?-->/gu, " ")
-    .replace(/['’]/gu, "")
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((word) => word !== "");
-}
-
-/**
- * Collects every run of `RUN_LENGTH` words in the given texts.
- *
- * @param texts - The texts to read, each on its own.
- */
-export function collectRuns(texts: readonly string[]): Set<string> {
-  const runs = new Set<string>();
-
-  for (const text of texts) {
-    const words = toWords(text);
-
-    for (let start = 0; start + RUN_LENGTH <= words.length; start += 1) {
-      runs.add(words.slice(start, start + RUN_LENGTH).join(" "));
-    }
-  }
-
-  return runs;
-}
-
-/**
- * Finds the longest stretches of a text made of known runs.
- *
- * @param text - The text to search.
- * @param runs - The runs `collectRuns` found upstream.
- */
-export function findShared(text: string, runs: ReadonlySet<string>): string[] {
-  const words = toWords(text);
-  const found: string[] = [];
-  let first = -1;
-
-  for (let start = 0; start <= words.length; start += 1) {
-    const isShared = runs.has(words.slice(start, start + RUN_LENGTH).join(" "));
-
-    if (isShared && first === -1) {
-      first = start;
-    } else if (!isShared && first !== -1) {
-      found.push(words.slice(first, start + RUN_LENGTH - 1).join(" "));
-      first = -1;
-    }
-  }
-
-  return found;
-}
-
-/**
- * Reads each upstream file's blob hash and text at the recorded commit.
- *
- * @param clone - A local clone of upstream that has the commit.
- * @param upstream - The recorded upstream version.
- */
-function readUpstream(
-  clone: string,
-  upstream: Sources["upstream"],
-): Map<
-  string,
-  {
-    /** The file's git blob hash. */
-    hash: string;
-    /** The file's text. */
-    text: string;
-  }
-> {
-  const { commit, tree } = upstream;
-
-  /**
-   * Runs one read-only git command in the clone.
-   *
-   * @param args - The command and its arguments.
-   */
-  const git = (...args: string[]): string =>
-    execFileSync("git", ["-C", clone, ...args], {
-      encoding: "utf8",
-      env: cleanGitEnvironment(),
-      maxBuffer: MAX_GIT_OUTPUT,
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-  const listing = git("ls-tree", "-r", "-z", commit, "--", tree);
-
-  return new Map(
-    listing
-      .split("\0")
-      .filter((line) => line !== "")
-      .map((line) => {
-        const [meta = "", file = ""] = line.split("\t");
-        const hash = meta.split(" ")[2] ?? "";
-
-        return [file, { hash, text: git("cat-file", "blob", hash) }];
-      }),
-  );
-}
-
-/**
  * Checks `sources.json` and the skill's wording against upstream.
  *
  * @param clone - A local clone of upstream that has the recorded commit.
@@ -153,10 +34,10 @@ function readUpstream(
  */
 export function checkWording(clone: string, root: string): string[] {
   const sources = JSON.parse(
-    readFileSync(path.join(root, "sources.json"), "utf8"),
+    readFileSync(path.join(root, "sources.json"), "utf8")
   ) as Sources;
   const allowed = JSON.parse(
-    readFileSync(path.join(root, "scripts/allowed-phrases.json"), "utf8"),
+    readFileSync(path.join(root, "scripts/allowed-phrases.json"), "utf8")
   ) as Readonly<Record<string, string>>;
   const upstream = readUpstream(clone, sources.upstream);
   const problems: string[] = [];
@@ -229,8 +110,133 @@ export function checkWording(clone: string, root: string): string[] {
   return problems;
 }
 
-if (isEntryPoint(import.meta.url)) {
-  const [, , clone, root = path.dirname(import.meta.dirname)] = process.argv;
+/**
+ * Copies the environment without git's own variables. Git sets them for hooks,
+ * and they would point a command at the hook's repo instead of its `-C` folder.
+ */
+export function cleanGitEnvironment(): NodeJS.ProcessEnv {
+  return Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_"))
+  );
+}
+
+/**
+ * Collects every run of `RUN_LENGTH` words in the given texts.
+ *
+ * @param texts - The texts to read, each on its own.
+ */
+export function collectRuns(texts: readonly string[]): Set<string> {
+  const runs = new Set<string>();
+
+  for (const text of texts) {
+    const words = toWords(text);
+
+    for (let start = 0; start + RUN_LENGTH <= words.length; start += 1) {
+      runs.add(words.slice(start, start + RUN_LENGTH).join(" "));
+    }
+  }
+
+  return runs;
+}
+
+/**
+ * Finds the longest stretches of a text made of known runs.
+ *
+ * @param text - The text to search.
+ * @param runs - The runs `collectRuns` found upstream.
+ */
+export function findShared(text: string, runs: ReadonlySet<string>): string[] {
+  const words = toWords(text);
+  const found: string[] = [];
+  let first = -1;
+
+  for (let start = 0; start <= words.length; start += 1) {
+    const isShared = runs.has(words.slice(start, start + RUN_LENGTH).join(" "));
+
+    if (isShared && first === -1) {
+      first = start;
+    } else if (!isShared && first !== -1) {
+      found.push(words.slice(first, start + RUN_LENGTH - 1).join(" "));
+      first = -1;
+    }
+  }
+
+  return found;
+}
+
+/**
+ * Splits text into lowercase words, dropping punctuation and comments.
+ *
+ * @param text - The text to split.
+ */
+export function toWords(text: string): string[] {
+  return text
+    .replace(/<!--[\s\S]*?-->/gu, " ")
+    .replace(/['’]/gu, "")
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word !== "");
+}
+
+/**
+ * Reads each upstream file's blob hash and text at the recorded commit.
+ *
+ * @param clone - A local clone of upstream that has the commit.
+ * @param upstream - The recorded upstream version.
+ */
+function readUpstream(
+  clone: string,
+  upstream: Sources["upstream"]
+): Map<
+  string,
+  {
+    /** The file's git blob hash. */
+    hash: string;
+
+    /** The file's text. */
+    text: string;
+  }
+> {
+  const { commit, tree } = upstream;
+
+  /**
+   * Runs one read-only git command in the clone.
+   *
+   * @param args - The command and its arguments.
+   */
+  const git = (...args: string[]): string =>
+    execFileSync("git", ["-C", clone, ...args], {
+      encoding: "utf8",
+      env: cleanGitEnvironment(),
+      maxBuffer: MAX_GIT_OUTPUT,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+  const listing = git("ls-tree", "-r", "-z", commit, "--", tree);
+
+  return new Map(
+    listing
+      .split("\0")
+      .filter((line) => line !== "")
+      .map((line) => {
+        // Each entry is `<mode> <type> <hash>`, a tab, then the path.
+        const tab = line.indexOf("\t");
+        const hash = line.slice(line.lastIndexOf(" ", tab) + 1, tab);
+
+        return [
+          line.slice(tab + 1),
+          { hash, text: git("cat-file", "blob", hash) },
+        ];
+      })
+  );
+}
+
+/**
+ * Runs the check, prints each problem and returns the exit code.
+ *
+ * @param args - The command's arguments: the clone, then the repo's folder.
+ */
+export function main(args: readonly string[]): number {
+  const [clone, root = path.dirname(import.meta.dirname)] = args;
 
   try {
     if (clone === undefined) {
@@ -244,10 +250,14 @@ if (isEntryPoint(import.meta.url)) {
     }
 
     console.log(problems.length === 0 ? "Wording: ok" : "Wording: failed");
-    process.exitCode = problems.length === 0 ? 0 : 1;
+
+    return problems.length === 0 ? 0 : 1;
   } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
+    console.error(String(error));
     console.log("Wording: not checked");
-    process.exitCode = EXIT_UNCHECKED;
+
+    return EXIT_UNCHECKED;
   }
 }
+
+runScript(import.meta.url, main);

@@ -1,0 +1,72 @@
+{
+  "$schema": "./node_modules/@jjloneman/okf-tools/schema.json",
+  "bundles": ["docs/decisions"],
+  "displayNames": {
+    "human:jjloneman": null
+  },
+  "rules": {
+    "extends": "recommended-tags",
+    "issue-links": [
+      "error",
+      {
+        "url": "https://github.com/jjloneman/design-pass/issues/"
+      }
+    ],
+    "key-order": [
+      "error",
+      {
+        "order": [
+          "type",
+          "title",
+          "description",
+          "tags",
+          "sources",
+          "status",
+          "superseded_by",
+          "generated",
+          "verified"
+        ]
+      }
+    ],
+    "source-uncited": "error",
+    "tags-vocabulary": [
+      "error",
+      {
+        "tags": [
+          "accessibility",
+          "acceptance-bar",
+          "arguments",
+          "blind-comparison",
+          "changelog",
+          "changesets",
+          "ci",
+          "copyright",
+          "coverage",
+          "defaults",
+          "dependencies",
+          "formatting",
+          "git-tags",
+          "github-releases",
+          "impeccable",
+          "jj-kit",
+          "licensing",
+          "markdown",
+          "network",
+          "node",
+          "okf-tools",
+          "over-editing",
+          "parsing",
+          "passes",
+          "permission",
+          "scope",
+          "semver",
+          "slash-command",
+          "trials",
+          "vitest"
+        ]
+      }
+    ],
+    "wikilink": "error"
+  },
+  "verifiedBy": "human:jjloneman"
+}

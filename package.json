@@ -1,0 +1,92 @@
+{
+  "name": "design-pass",
+  "version": "0.0.0",
+  "description": "🎨 An agent skill that improves an existing UI without redesigning it",
+  "author": {
+    "name": "JJ Loneman",
+    "url": "https://github.com/jjloneman"
+  },
+  "bugs": {
+    "url": "https://github.com/jjloneman/design-pass/issues"
+  },
+  "dependencies": {
+    "@changesets/cli": "3.2.0",
+    "@jjloneman/jj-kit-changesets-changelog": "0.1.3"
+  },
+  "devDependencies": {
+    "@jjloneman/jj-kit-agents-size": "0.1.0",
+    "@jjloneman/jj-kit-eslint-config": "0.5.0",
+    "@jjloneman/jj-kit-git-hooks": "0.3.0",
+    "@jjloneman/jj-kit-prettier-config": "0.1.2",
+    "@jjloneman/jj-kit-readme-badges": "0.3.0",
+    "@jjloneman/jj-kit-tsconfig": "0.1.2",
+    "@jjloneman/okf-tools": "0.9.0",
+    "@types/node": "26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "jiti": "2.7.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "onFail": "error",
+      "version": ">=26"
+    }
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "homepage": "https://github.com/jjloneman/design-pass#readme",
+  "jj-kit": {
+    "badges": {
+      "custom": [
+        {
+          "alt": "CodeQL status",
+          "image": "https://img.shields.io/github/actions/workflow/status/jjloneman/design-pass/github-code-scanning%2Fcodeql?branch=main&label=CodeQL&logo=github&logoColor=white",
+          "label": "CodeQL",
+          "link": "https://github.com/jjloneman/design-pass/actions/workflows/github-code-scanning/codeql"
+        },
+        {
+          "alt": "Design decisions in OKF",
+          "image": "https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjjloneman%2Fdesign-pass%2Fmain%2Fdocs%2Fdecisions%2Findex.md&search=okf_version%3A%20%22%28.%2A%29%22&replace=v%241&label=%F0%9F%93%9A%20OKF",
+          "label": "📚 OKF",
+          "link": "https://github.com/jjloneman/design-pass/blob/main/docs/decisions/index.md"
+        }
+      ],
+      "prettier": true,
+      "release": true
+    }
+  },
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@12.29.0",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jjloneman/design-pass.git"
+  },
+  "scripts": {
+    "agents:size": "jj-kit-agents-size",
+    "badges": "jj-kit-readme-badges README.md",
+    "badges:check": "jj-kit-readme-badges --check README.md",
+    "changeset": "changeset",
+    "check": "pnpm lint:fix && pnpm format && pnpm badges && pnpm agents:size && pnpm typecheck && pnpm test:coverage && pnpm check:format && pnpm check:wording && pnpm okf:callers && pnpm okf:check",
+    "check:format": "node scripts/check-format.ts",
+    "check:wording": "node scripts/fetch-upstream.ts && node scripts/check-wording.ts .impeccable",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --cache --cache-strategy content",
+    "lint:fix": "eslint . --fix",
+    "okf:callers": "okf init --check --no-git-config",
+    "okf:check": "okf check --strict",
+    "okf:index": "okf index",
+    "okf:verify": "okf-verify",
+    "prepare": "git config core.hooksPath .githooks || true; okf init --git-config-only || true",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc"
+  },
+  "type": "module"
+}

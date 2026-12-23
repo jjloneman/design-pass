@@ -14,15 +14,6 @@
     "The line-break section of upstream's typeset, which credits Matthew Butterick, isn't used."
   ],
   "files": {
-    "SKILL.md": {
-      "took": "Surface types, preserving what exists, looking at the rendered page, and scope limits.",
-      "upstream": {
-        "skill/SKILL.src.md": "4853b9c2a14d6a5c5b9cb54cd97801d6681f3465",
-        "skill/reference/bolder.md": "b7da26c4676dee1e33c20cd588aa31a6e9d73366",
-        "skill/reference/craft-floor.md": "4eaede646c02d7b66e91ec1b6bb992411185f558",
-        "skill/reference/polish.md": "a12255757b6bcd46386c36a2971be6200fa44bdc"
-      }
-    },
     "references/apps.md": {
       "took": "Familiar controls, fixed type sizes, restrained color and structural responsiveness for task screens.",
       "upstream": {
@@ -84,6 +75,15 @@
       "took": "Type roles, reading comfort, stress cases and careful font loading.",
       "upstream": {
         "skill/reference/typeset.md": "f3cae3c4555cb8ba5b124074aef1681896dc5ec5"
+      }
+    },
+    "SKILL.md": {
+      "took": "Surface types, preserving what exists, looking at the rendered page, and scope limits.",
+      "upstream": {
+        "skill/reference/bolder.md": "b7da26c4676dee1e33c20cd588aa31a6e9d73366",
+        "skill/reference/craft-floor.md": "4eaede646c02d7b66e91ec1b6bb992411185f558",
+        "skill/reference/polish.md": "a12255757b6bcd46386c36a2971be6200fa44bdc",
+        "skill/SKILL.src.md": "4853b9c2a14d6a5c5b9cb54cd97801d6681f3465"
       }
     }
   },
