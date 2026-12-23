@@ -30,16 +30,16 @@ has. You are a careful editor here, not the author of a new look.
 
 The form is `/design-pass [pass] [target]`, or plain words that mean the same.
 
-| Pass | Use it for | Read |
-| --- | --- | --- |
-| `clarify` | labels, messages, errors, help text | [clarify](references/clarify.md) |
-| `layout` | structure, grouping, spacing | [layout](references/layout.md) |
-| `typeset` | fonts, sizes, line length | [typeset](references/typeset.md) |
+| Pass       | Use it for                             | Read                               |
+| ---------- | -------------------------------------- | ---------------------------------- |
+| `clarify`  | labels, messages, errors, help text    | [clarify](references/clarify.md)   |
+| `layout`   | structure, grouping, spacing           | [layout](references/layout.md)     |
+| `typeset`  | fonts, sizes, line length              | [typeset](references/typeset.md)   |
 | `colorize` | color that lacks purpose or is missing | [colorize](references/colorize.md) |
-| `bolder` | one flat section that needs conviction | [bolder](references/bolder.md) |
-| `quieter` | a screen that shouts | [quieter](references/quieter.md) |
-| `polish` | the last pass before shipping | [polish](references/polish.md) |
-| `review` | a fresh opinion, with no edits | [review](references/review.md) |
+| `bolder`   | one flat section that needs conviction | [bolder](references/bolder.md)     |
+| `quieter`  | a screen that shouts                   | [quieter](references/quieter.md)   |
+| `polish`   | the last pass before shipping          | [polish](references/polish.md)     |
+| `review`   | a fresh opinion, with no edits         | [review](references/review.md)     |
 
 - **Which words are passes:** read words from the start while each one is
   exactly the name of a pass, or of one this skill lacks. The rest is the
