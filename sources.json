@@ -1,0 +1,195 @@
+{
+  "diverged": [
+    "No edit weakens contrast or focus, in quieter included. An existing failure is fixed only inside the target with existing values, and reported otherwise.",
+    "A change to shared code that reaches past the target is suggested, not made. Upstream's polish promotes values to tokens and replaces one-offs across screens.",
+    "Only colorize may add a color and only typeset a font. Upstream's quieter introduces muted values freely.",
+    "Signs of generic design limit what a pass adds. An existing one goes when it causes the fault the user described, and otherwise only with a yes; upstream bans some outright.",
+    "Standard controls are the project's components first, then the browser's. Upstream asks both to restyle browser surfaces and to keep them standard.",
+    "Text that scales with the viewport isn't added to app screens, but it's left alone where it exists.",
+    "Body text runs 45 to 75 characters. Upstream gives 65 to 75 in one file and 45 to 75 in another.",
+    "Three surface types, not four: portfolios and galleries follow the marketing defaults.",
+    "Captures go in a temporary folder, never in the project.",
+    "No pass adds motion. Quieter and polish may shorten or remove what exists.",
+    "Review runs as a pass of its own, or when the user accepts the offer after polish, with no scores, personas file or stored history.",
+    "The line-break section of upstream's typeset, which credits Matthew Butterick, isn't used."
+  ],
+  "files": {
+    "SKILL.md": {
+      "took": "Surface types, preserving what exists, looking at the rendered page, and scope limits.",
+      "upstream": {
+        "skill/SKILL.src.md": "4853b9c2a14d6a5c5b9cb54cd97801d6681f3465",
+        "skill/reference/bolder.md": "b7da26c4676dee1e33c20cd588aa31a6e9d73366",
+        "skill/reference/craft-floor.md": "4eaede646c02d7b66e91ec1b6bb992411185f558",
+        "skill/reference/polish.md": "a12255757b6bcd46386c36a2971be6200fa44bdc"
+      }
+    },
+    "references/apps.md": {
+      "took": "Familiar controls, fixed type sizes, restrained color and structural responsiveness for task screens.",
+      "upstream": {
+        "skill/reference/operate.md": "8dff88f81077faa5d314782a02e07de154eb8e35"
+      }
+    },
+    "references/bolder.md": {
+      "took": "Raising a flat section to its neighbors' level with one decisive move in the existing system.",
+      "upstream": {
+        "skill/reference/bolder.md": "b7da26c4676dee1e33c20cd588aa31a6e9d73366"
+      }
+    },
+    "references/clarify.md": {
+      "took": "Reading the whole flow, and rules for buttons, forms, errors, empty states and translation.",
+      "upstream": {
+        "skill/reference/clarify.md": "309a056793ff912ff7b412f797a5ecc643d36cc9"
+      }
+    },
+    "references/colorize.md": {
+      "took": "Color as roles, the grayscale look, contrast checks and separately composed dark themes.",
+      "upstream": {
+        "skill/reference/colorize.md": "ba536574aa86bfb08cd47dc0a80313692800a53d"
+      }
+    },
+    "references/floor.md": {
+      "took": "The contrast, state and fit checks, and the list of generic design habits.",
+      "upstream": {
+        "skill/reference/craft-floor.md": "4eaede646c02d7b66e91ec1b6bb992411185f558",
+        "skill/reference/new-work.md": "25a2b2196344a39c1f1ca713d6a6e2ba62e16e17"
+      }
+    },
+    "references/layout.md": {
+      "took": "The blurred look, grouping by space, varied rhythm and structural small-screen changes.",
+      "upstream": {
+        "skill/reference/layout.md": "714ebf1010f922d9c54fee018879c62127f45c7b"
+      }
+    },
+    "references/polish.md": {
+      "took": "Triage by severity, classing each inconsistency by cause, and refining without redesigning.",
+      "upstream": {
+        "skill/reference/polish.md": "a12255757b6bcd46386c36a2971be6200fa44bdc"
+      }
+    },
+    "references/quieter.md": {
+      "took": "Finding what competes, removing before softening, and keeping character.",
+      "upstream": {
+        "skill/reference/quieter.md": "fa94e1c5cce2cde401065ea76a38e05932031712"
+      }
+    },
+    "references/review.md": {
+      "took": "A fresh reviewer who edits nothing, valid captures first, ordered findings and severity levels.",
+      "upstream": {
+        "skill/agents/impeccable-finish-reviewer.md": "298a00e664b8bb980f5c846bbf6d6aa500ea05bf",
+        "skill/reference/critique-rubric.md": "525c60a3ba8b3edbcbcf1fb0de1104eb8168d2cf",
+        "skill/reference/critique.md": "7d19a81a3c9df5fae1abf13240ee0f00efaef209"
+      }
+    },
+    "references/typeset.md": {
+      "took": "Type roles, reading comfort, stress cases and careful font loading.",
+      "upstream": {
+        "skill/reference/typeset.md": "f3cae3c4555cb8ba5b124074aef1681896dc5ec5"
+      }
+    }
+  },
+  "ignored": [
+    {
+      "paths": [
+        "skill/agents/impeccable-asset-producer.md",
+        "skill/agents/impeccable-documenter.md",
+        "skill/agents/impeccable-manual-edit-applier.md",
+        "skill/agents/impeccable-motion-reviewer.md"
+      ],
+      "reason": "Agents for image assets, documentation, live edits and motion, outside this version."
+    },
+    {
+      "paths": [
+        "skill/reference/adapt.native.md",
+        "skill/reference/android.md",
+        "skill/reference/audit.native.md",
+        "skill/reference/ios.md"
+      ],
+      "reason": "Native app guidance, outside this version."
+    },
+    {
+      "paths": [
+        "skill/dsh-plugin/README.md",
+        "skill/dsh-plugin/cordis.patch.yml",
+        "skill/dsh-plugin/icon.svg",
+        "skill/dsh-plugin/index.js",
+        "skill/dsh-plugin/locale/en.json",
+        "skill/dsh-plugin/package.json",
+        "skill/hermes-plugin/__init__.py",
+        "skill/hermes-plugin/plugin.yaml",
+        "skill/pi-extension/index.js"
+      ],
+      "reason": "Packaging for other coding tools."
+    },
+    {
+      "paths": [
+        "skill/reference/adapt.md",
+        "skill/reference/animate.md",
+        "skill/reference/audit.md",
+        "skill/reference/delight.md",
+        "skill/reference/distill.md",
+        "skill/reference/extract.md",
+        "skill/reference/harden.md",
+        "skill/reference/onboard.md",
+        "skill/reference/optimize.md",
+        "skill/reference/overdrive.md"
+      ],
+      "reason": "Passes this version doesn't offer."
+    },
+    {
+      "paths": [
+        "skill/reference/component-review.md",
+        "skill/reference/new-work-comp.md",
+        "skill/reference/new-work-world.md",
+        "skill/reference/region-map.md",
+        "skill/reference/shape.md",
+        "skill/reference/visualize.md"
+      ],
+      "reason": "Planning and building new screens or looks, outside this version."
+    },
+    {
+      "paths": [
+        "skill/reference/craft.md",
+        "skill/reference/mode-operate.md",
+        "skill/reference/mode-persuade.md",
+        "skill/reference/mode-read.md",
+        "skill/reference/routing.md"
+      ],
+      "reason": "Routing and mode notes that repeat or depend on files already used."
+    },
+    {
+      "paths": [
+        "skill/scripts/VERSION",
+        "skill/scripts/command-metadata.json",
+        "skill/scripts/data/font-index-failures.json",
+        "skill/scripts/data/font-index.json",
+        "skill/scripts/engine-checksums.txt",
+        "skill/scripts/impeccable",
+        "skill/scripts/impeccable.cmd",
+        "skill/scripts/live-browser-dom.js",
+        "skill/scripts/live-browser-ignores.js",
+        "skill/scripts/live-browser-session.js",
+        "skill/scripts/live-browser.js",
+        "skill/scripts/modern-screenshot.umd.js"
+      ],
+      "reason": "The native program, its data and its browser mode, which this skill doesn't have."
+    },
+    {
+      "paths": [
+        "skill/reference/doctor.md",
+        "skill/reference/document.md",
+        "skill/reference/generate.md",
+        "skill/reference/hooks.md",
+        "skill/reference/init.md",
+        "skill/reference/live-setup.md",
+        "skill/reference/live.md"
+      ],
+      "reason": "Upkeep of upstream's stored files, hooks and live editing, which this skill doesn't have."
+    }
+  ],
+  "upstream": {
+    "commit": "d2467a4db581015a38ace64c73ed188ce4e1fd00",
+    "release": "skill-v4.13.20",
+    "repo": "https://github.com/pbakaus/impeccable",
+    "tree": "skill/"
+  }
+}
