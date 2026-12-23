@@ -17,7 +17,7 @@ sources:
     resource: ../../.github/workflows/release.yml
     title: "The release workflow"
 status: draft
-generated: { by: "claude-code/claude-opus-5-6", at: "2026-12-23T15:56:24Z" }
+generated: { by: "claude-code/claude-opus-5-6", at: "2026-12-23T16:11:27Z" }
 ---
 
 # What a release means here
@@ -42,9 +42,12 @@ generated: { by: "claude-code/claude-opus-5-6", at: "2026-12-23T15:56:24Z" }
   call the skill is a minor, and anything smaller is a patch.
 - **jj-kit's `pack-release` stays, though nothing is packed,** since
   `version-or-release` needs its answer on what to do next.
-- **Rejected: a zip of the skill on each release.** It would help with uploads
-  to claude.ai, but needs a build step to remove `argument-hint`. It can be
-  added later.
+- **Rejected: attaching a zip of the skill to each release.** People could
+  upload it to claude.ai without cloning the repo. But claude.ai rejects a skill
+  that has the `argument-hint` line, according to
+  [Claude Code's docs](https://code.claude.com/docs/en/skills#using-skill-frontmatter-outside-claude-code),
+  so each release would need a script to remove it first. The README says how to
+  do that by hand, and a zip can be added later.
 - **Rejected: no releases,** which leaves no way to tell what changed.
 
 ## Why
