@@ -1,0 +1,126 @@
+name: ☁️ CI
+
+on:
+  pull_request: {}
+  push:
+    branches: [main]
+
+# A second push to a PR cancels the first push's run. A run on `main` records
+# that commit, so it's never cancelled.
+concurrency:
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'pull_request' && 'pr' || github.sha }}
+
+# Nothing by default; each job grants only what it uses.
+permissions: {}
+
+# Each job's `name` is a required check in `.github/rulesets/main.json`, so
+# renaming one means updating the ruleset in the same PR.
+jobs:
+  changeset:
+    name: 🦋 Changeset
+    # Every PR except the version PR, which only uses changesets up.
+    #
+    # - It's matched by branch and by repo, so a fork's branch of the same name
+    #   is still checked.
+    if: ${{ github.event_name == 'pull_request' && !(github.head_ref == 'changeset-release/main' && github.event.pull_request.head.repo.full_name == github.repository) }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The full history, so the base branch exists to diff against.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # jj-kit's own pin form, `# <name>@<version>`.
+      - uses: jjloneman/jj-kit/actions/setup@e9d58c9565edc4ec2af2ec43e6e1b3497bcedcca # setup@0.2.0
+
+      # Fails when the PR adds no changeset; one that releases nothing adds
+      # `pnpm changeset --empty`.
+      - uses: jjloneman/jj-kit/actions/require-changeset@d1066d7f9cbe06b0eacd9bebcee9fed941403251 # require-changeset@0.3.0
+
+  lint:
+    name: 🧹 Lint & format
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jjloneman/jj-kit/actions/setup@e9d58c9565edc4ec2af2ec43e6e1b3497bcedcca # setup@0.2.0
+
+      # Uncached, unlike `pnpm lint`: typed linting makes a file's verdict
+      # depend on the types it imports, which a content-keyed cache can't see.
+      - run: pnpm exec eslint .
+      - run: pnpm format:check
+      - run: pnpm badges:check
+      - run: pnpm agents:size
+
+      # Fails when a file `okf init` writes isn't what the installed okf-tools
+      # writes; `pnpm exec okf init` rewrites it.
+      - run: pnpm okf:callers
+
+  skill:
+    name: 🎨 Skill
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jjloneman/jj-kit/actions/setup@e9d58c9565edc4ec2af2ec43e6e1b3497bcedcca # setup@0.2.0
+      - run: pnpm check:format
+
+  test:
+    name: 🧪 Tests
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jjloneman/jj-kit/actions/setup@e9d58c9565edc4ec2af2ec43e6e1b3497bcedcca # setup@0.2.0
+      - run: pnpm test:coverage
+
+  typecheck:
+    name: 🔷 Typecheck
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jjloneman/jj-kit/actions/setup@e9d58c9565edc4ec2af2ec43e6e1b3497bcedcca # setup@0.2.0
+      - run: pnpm typecheck
+
+  wording:
+    name: 📜 Wording
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jjloneman/jj-kit/actions/setup@e9d58c9565edc4ec2af2ec43e6e1b3497bcedcca # setup@0.2.0
+
+      # Downloads the upstream commit `sources.json` records, then compares;
+      # see docs/decisions/wording-check.md.
+      - run: pnpm check:wording
