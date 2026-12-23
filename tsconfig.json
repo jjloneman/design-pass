@@ -1,0 +1,4 @@
+{
+  "extends": "@jjloneman/jj-kit-tsconfig/node.json",
+  "include": ["*.config.ts", "scripts"]
+}
