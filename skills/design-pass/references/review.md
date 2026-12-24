@@ -7,9 +7,9 @@ Get an opinion from someone who didn't make the changes. A review edits nothing.
 - Capture the target first, at a desktop and a phone width, in each state that
   matters. Open every file, and retake any that's blank or cropped.
 - **Start a subagent with none of this conversation.** Give it the brief below,
-  with full paths for the captures, the source and the `floor.md` next to this
-  file. Tell it what the screen is for. Don't tell it what you changed or what
-  you think of it.
+  with full paths for the captures, the source, and the `floor.md`,
+  `controls.md` and `errors.md` next to this file. Tell it what the screen is
+  for. Don't tell it what you changed or what you think of it.
 - **If it fails or returns nothing,** try once more.
 - **With no subagent,** review in this session. Open the report with a line that
   says so, since you're judging work you may have done.
@@ -17,6 +17,12 @@ Get an opinion from someone who didn't make the changes. A review edits nothing.
   don't hold.
 - Give the user the findings and ask which to fix. Each fix is then a normal
   pass, inside the same target.
+
+## What still needs a person
+
+- **Say in the report that nobody tried these:** a real screen reader, voice
+  control, pinching on a real phone, and someone new to the screen doing its
+  main task. Tools and captures miss much of what those find. [r1]
 
 ## The brief
 
@@ -32,7 +38,8 @@ Get an opinion from someone who didn't make the changes. A review edits nothing.
 > 2. What gets in their way? Walk through the main task as a newcomer, as
 >    someone using only a keyboard or a screen reader, and as someone on a
 >    phone.
-> 3. Does it break anything in the floor file you were given?
+> 3. Does it break anything in the rule files you were given? Cover what happens
+>    when something fails, and say which of those states you couldn't see.
 > 4. Does it look made for this product, or could any company use it unchanged?
 > 5. What works and must survive any fix?
 >

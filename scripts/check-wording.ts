@@ -14,7 +14,13 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { CREDIT_LINE, listFiles, type Sources } from "./check-format.ts";
+import {
+  CREDIT_LINE,
+  findSourceProblems,
+  listFiles,
+  readSources,
+  type Sources,
+} from "./check-format.ts";
 import { runScript } from "./run-script.ts";
 
 /** The exit code for "couldn't check", so it never reads as a pass. */
@@ -33,14 +39,12 @@ const RUN_LENGTH = 5;
  * @param root - The repo's folder.
  */
 export function checkWording(clone: string, root: string): string[] {
-  const sources = JSON.parse(
-    readFileSync(path.join(root, "sources.json"), "utf8")
-  ) as Sources;
+  const sources = readSources(root);
   const allowed = JSON.parse(
     readFileSync(path.join(root, "scripts/allowed-phrases.json"), "utf8")
   ) as Readonly<Record<string, string>>;
   const upstream = readUpstream(clone, sources.upstream);
-  const problems: string[] = [];
+  const problems = findSourceProblems(sources);
 
   if (upstream.size === 0) {
     throw new Error(`no files under ${sources.upstream.tree} at the commit`);
@@ -49,7 +53,9 @@ export function checkWording(clone: string, root: string): string[] {
   const used = new Set<string>();
 
   for (const [file, { upstream: recorded }] of Object.entries(sources.files)) {
-    for (const [source, hash] of Object.entries(recorded)) {
+    // An original file records no upstream paths, but its wording is still
+    // compared below.
+    for (const [source, hash] of Object.entries(recorded ?? {})) {
       used.add(source);
 
       if (upstream.get(source)?.hash !== hash) {

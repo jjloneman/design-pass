@@ -33,6 +33,19 @@ the next screen.
 - **Icons without text:** give each an accessible name that matches what a
   sighted person would call it.
 
+## Plain words
+
+The project's own voice wins on style, such as contractions.
+
+- **Short and simple:** at most about 20 words a sentence, and for the public,
+  words a 12-year-old knows. Experts can take their own terms. [w1]
+- **Sentence case** for headings, labels and buttons, unless the project uses
+  another. [w2]
+- **No "oops" and no "invalid".** One jokes about the trouble, and the other
+  doesn't say what to change. [w3]
+- **An accessible name starts with the words people see,** so someone using
+  voice control can say them. [w4]
+
 ## Limits
 
 - Keep the project's voice and its own terms.

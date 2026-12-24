@@ -34,8 +34,11 @@ hasn't been tried in other tools.
 - [📦 Install](#-install)
 - [🚀 Use](#-use)
 - [🎛️ Passes](#️-passes)
+- [🧭 What it checks](#-what-it-checks)
 - [🚧 Limits](#-limits)
 - [📊 Trial results](#-trial-results)
+  - [🎨 How the designs compare](#-how-the-designs-compare)
+  - [🧭 What the sourced rules add](#-what-the-sourced-rules-add)
 - [🧪 Checks](#-checks)
 - [🏷️ Releases](#️-releases)
 - [🙏 Credits](#-credits)
@@ -93,20 +96,46 @@ requests, such as "make the pricing section bolder", can load it too.
 | `polish`   | fixes what's left before shipping, worst first      |
 | `review`   | gets a fresh opinion from a subagent, with no edits |
 
+## 🧭 What it checks
+
+Every pass checks the first two of these. `layout`, `polish` and `review` also
+check controls, and `clarify` checks wording:
+
+- **Access:** it aims for WCAG 2.2 AA, plus roomy touch targets, reduced motion,
+  pinch to zoom, and links that open in a new tab like any other.
+- **When things go wrong:** mistakes in a form, failed loads and saves, expired
+  sessions, and undo. Every pass reports what's missing; `clarify` and `polish`
+  fix it.
+- **Controls:** when radio buttons, a dropdown, a toggle or tabs fit. It
+  suggests a swap and waits for a yes.
+- **Wording:** short sentences, plain words and useful error messages.
+
+The rules added for these end with an ID, such as `[c3]`.
+[evidence.md](skills/design-pass/references/evidence.md) gives each one's source
+and says how strong it is.
+
 ## 🚧 Limits
 
 - **It stays in the target.** It suggests changes to shared components and
   tokens that would affect other screens, but doesn't make them.
 - **Web interfaces only.** There's no native iOS or Android guidance.
 - **It doesn't** plan new screens, add animation or make image mockups.
+- **It can't tell you a page is accessible.** It reports what it checked and
+  what it didn't. Trying a real screen reader, voice control and a real phone
+  still takes a person.
+- **It doesn't build server features,** such as undo or saved drafts that need
+  the server. It suggests them.
 - **It sees the page only if your session can,** through a browser or screenshot
   tool. Otherwise it works from the source and says so.
 
 ## 📊 Trial results
 
+### 🎨 How the designs compare
+
 Three trials in December 2026 gave Claude Opus 5.6 the same requests with and
 without the skill. "Preferred" counts pairs where the skill's version won a
-blind comparison.
+blind comparison. They ran before the rules in
+[What it checks](#-what-it-checks) were added.
 
 | Trial                                      | Judge     | Preferred |
 | ------------------------------------------ | --------- | --------- |
@@ -123,6 +152,34 @@ blind comparison.
 - **Edits made after the trials are untested,** such as `bolder` not shrinking a
   section's own heading and `layout` keeping the bullets on a list of sentences.
 
+### 🧭 What the sourced rules add
+
+A fourth trial, also in December 2026, asked Claude Opus 5.6 to polish a made-up
+app screen with 15 planted faults, four times with each version. A second
+screen, meant to have no faults, was polished twice with each.
+
+| Version                | Faults handled, of 15 | Edits to the second screen |
+| ---------------------- | --------------------- | -------------------------- |
+| With the sourced rules | 14 in every run       | 11 and 12                  |
+| Before they were added | 13 in every run       | 11 and 16                  |
+| Without the skill      | 13 in every run       | 20 and 22                  |
+
+"Handled" means fixed or, for the few faults where that was enough, named in the
+report.
+
+- **It failed two of the bars set for it:** at least 3 more faults than each
+  other version, where it managed 1, and at most 2 edits to the second screen.
+- **The one extra fault** was a toggle that waited for a Submit button. No run
+  mentioned the other control that didn't fit, a dropdown with three options.
+- **The second screen wasn't as sound as intended.** Every run fixed at least 5
+  real problems there. Runs without the skill fixed 7 and 8, but also made about
+  twice as many changes nobody needed.
+- **No run changed anything outside the target,** with or without the skill.
+- **Reports were franker with the skill:** all 8 of its reports on the first
+  screen said what wasn't tested, against 1 of 4 without it.
+- **This is a small trial too.** The rules' author made both screens, and Claude
+  counted the edits without knowing which version made them.
+
 ## 🧪 Checks
 
 These are for changing the skill; using it needs none of them. They need Node.js
@@ -138,6 +195,12 @@ run alone:
 
 - **Format:** `pnpm check:format` checks the frontmatter, links, lengths, credit
   lines and license copies.
+- **Evidence:** `pnpm check:evidence` checks that every rule with an ID has a
+  source and every source is used, and warns about one last read over 90 days
+  ago.
+  - `pnpm check:evidence --online` also requests each source's link. A link that
+    works doesn't prove the page still says what the rule says; only reading it
+    does.
 - **Wording:** `pnpm check:wording` checks `sources.json` against Impeccable's
   recorded commit, and lists any five words in a row the skill shares with it.
   The first run downloads that commit, about 13 megabytes, into `.impeccable/`,
@@ -163,6 +226,15 @@ design-pass adapts ideas from
 `skill-v4.13.20`. [NOTICE.md](NOTICE.md) says what changed, and
 [sources.json](sources.json) lists what each file draws on. It isn't affiliated
 with Impeccable or endorsed by its author.
+
+Most rules with an ID rest on published guidance, and the rest are this
+project's own judgment. The guidance comes mainly from
+[W3C](https://www.w3.org/WAI/), the
+[GOV.UK Design System](https://design-system.service.gov.uk/), the
+[U.S. Web Design System](https://designsystem.digital.gov/),
+[Carbon](https://carbondesignsystem.com/), [MDN](https://developer.mozilla.org/)
+and [Nielsen Norman Group](https://www.nngroup.com/), in this project's own
+words. None of them endorses design-pass.
 
 ## ⚖️ License
 

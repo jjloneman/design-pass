@@ -56,3 +56,12 @@ test("only the entry point runs, with its arguments and exit code", () => {
   expect(main).toHaveBeenCalledExactlyOnceWith(["a", "b"]);
   expect(process.exitCode).toBe(3);
 });
+
+test("a script that waits sets its exit code once it's done", async () => {
+  process.argv = ["node", SCRIPT];
+  runScript(import.meta.url, async () => Promise.resolve(4));
+
+  await vi.waitFor(() => {
+    expect(process.exitCode).toBe(4);
+  });
+});

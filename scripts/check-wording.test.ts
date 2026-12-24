@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
+import { checkFormat } from "./check-format.ts";
 import {
   checkWording,
   cleanGitEnvironment,
@@ -196,6 +197,50 @@ test("sources.json must match upstream", () => {
   expect(checkWording(clone, root).join()).toMatch(/ignores a missing file/u);
   writeSources({ paths: ["skill/a.md", "skill/b.md"] });
   expect(checkWording(clone, root).join()).toMatch(/listed more than once/u);
+});
+
+/*
+ * The one set of marks both scripts are run on, so they can't drift apart.
+ *
+ * - Each entry stands in for `SKILL.md`'s in `sources.json`.
+ */
+test.for([
+  { entry: { original: "Rules." }, isValid: true },
+  { entry: { took: "x", upstream: { "skill/a.md": "" } }, isValid: true },
+  { entry: {}, isValid: false },
+  { entry: { original: " " }, isValid: false },
+  { entry: { original: "Rules.", took: "x" }, isValid: false },
+  { entry: { original: "Rules.", upstream: {} }, isValid: false },
+  { entry: { took: "", upstream: { "skill/a.md": "" } }, isValid: false },
+  { entry: { took: " ", upstream: { "skill/a.md": "" } }, isValid: false },
+  { entry: { took: "x" }, isValid: false },
+  { entry: { took: "x", upstream: {} }, isValid: false },
+])("both checks read $entry the same way", ({ entry, isValid }) => {
+  writeFileSync(path.join(root, "LICENSE"), "x\n");
+
+  writeJson("sources.json", {
+    files: { "SKILL.md": entry },
+    ignored: [],
+    upstream: { commit, release: "v1", repo: "x", tree: "skill/" },
+  });
+
+  const problem =
+    'sources.json: SKILL.md: needs "original", or "took" and "upstream"';
+
+  expect(checkFormat(root).includes(problem)).toBe(!isValid);
+  expect(checkWording(clone, root).includes(problem)).toBe(!isValid);
+});
+
+test("an original file's wording is still compared", () => {
+  writeJson("sources.json", {
+    files: { "SKILL.md": { original: "Rules." } },
+    ignored: [{ paths: ["skill/a.md", "skill/b.md"], reason: "unused" }],
+    upstream: { commit, release: "v1", repo: "x", tree: "skill/" },
+  });
+
+  expect(checkWording(clone, root)).toEqual([]);
+  writeSkill("The quick brown fox doesn't rest.\n");
+  expect(checkWording(clone, root).join()).toMatch(/shared with upstream/u);
 });
 
 test("a git hook's variables don't redirect the check", () => {

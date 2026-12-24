@@ -11,7 +11,8 @@
     "Captures go in a temporary folder, never in the project.",
     "No pass adds motion. Quieter and polish may shorten or remove what exists.",
     "Review runs as a pass of its own, or when the user accepts the offer after polish, with no scores, personas file or stored history.",
-    "The line-break section of upstream's typeset, which credits Matthew Butterick, isn't used."
+    "The line-break section of upstream's typeset, which credits Matthew Butterick, isn't used.",
+    "Rules that end with an ID, in any file, are this project's own, from the sources in references/evidence.md. The credit on an adapted file doesn't cover them."
   ],
   "files": {
     "references/apps.md": {
@@ -37,6 +38,15 @@
       "upstream": {
         "skill/reference/colorize.md": "ba536574aa86bfb08cd47dc0a80313692800a53d"
       }
+    },
+    "references/controls.md": {
+      "original": "Which control suits which job, and when a pass only suggests a swap."
+    },
+    "references/errors.md": {
+      "original": "What can go wrong on a screen, preventing it, undo, and saying what happened."
+    },
+    "references/evidence.md": {
+      "original": "The source, evidence label and check date behind each rule with an ID."
     },
     "references/floor.md": {
       "took": "The contrast, state and fit checks, and the list of generic design habits.",
