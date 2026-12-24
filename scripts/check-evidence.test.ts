@@ -141,6 +141,45 @@ test("a matching skill and table pass", () => {
   });
 });
 
+test.for([
+  { file: "references/options.md", letter: "o" },
+  { file: "references/starting-points.md", letter: "p" },
+  { file: "references/themes.md", letter: "t" },
+])("$file takes IDs that start with $letter", ({ file, letter }) => {
+  const id = `${letter}1`;
+
+  writeFileSync(
+    path.join(root, "sources.json"),
+    JSON.stringify({
+      files: {
+        [file]: { original: "More rules." },
+        "references/controls.md": { original: "Rules." },
+        "references/evidence.md": { original: "Sources." },
+        "references/floor.md": { took: "x", upstream: { "skill/a.md": "" } },
+      },
+    })
+  );
+
+  writeFileSync(
+    path.join(root, "skills/design-pass", file),
+    `# More\n\n- A rule. [${id}]\n`
+  );
+
+  writeSkill({ rows: [...ROWS, `| Us | Ours | | ${id} |`] });
+  expect(checkEvidence(root, TODAY).problems).toEqual([]);
+
+  writeFileSync(
+    path.join(root, "skills/design-pass", file),
+    "# More\n\n- A rule. [z1]\n"
+  );
+
+  writeSkill({ rows: [...ROWS, "| Us | Ours | | z1 |"] });
+
+  expect(checkEvidence(root, TODAY).problems).toEqual([
+    `${file}: z1 doesn't start with its letter`,
+  ]);
+});
+
 test("a rule is a top-level bullet, a numbered line or a table row", () => {
   const text = [
     "- one [a1]",

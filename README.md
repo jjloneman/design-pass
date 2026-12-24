@@ -39,6 +39,7 @@ hasn't been tried in other tools.
 - [📊 Trial results](#-trial-results)
   - [🎨 How the designs compare](#-how-the-designs-compare)
   - [🧭 What the sourced rules add](#-what-the-sourced-rules-add)
+  - [🌗 What themes and options add](#-what-themes-and-options-add)
 - [🧪 Checks](#-checks)
 - [🏷️ Releases](#️-releases)
 - [🙏 Credits](#-credits)
@@ -83,6 +84,11 @@ The target can be a URL, a file or a description:
 With no pass, it diagnoses the target, suggests one and waits for a yes. Plain
 requests, such as "make the pricing section bolder", can load it too.
 
+**It shows two or three working options before editing** when you ask for them,
+when you ask for a new theme, or when two good fixes have different structures.
+They're pages in a temporary folder, so your project doesn't change until you
+pick one.
+
 ## 🎛️ Passes
 
 | Pass       | What it does                                        |
@@ -110,6 +116,16 @@ check controls, and `clarify` checks wording:
   suggests a swap and waits for a yes.
 - **Wording:** short sentences, plain words and useful error messages.
 
+Some rules only come up when they're needed:
+
+- **Themes:** light, dark and matching the device, with soft surfaces and text
+  that stays readable. Ask for a theme and it changes your shared styles, on
+  every screen.
+- **Motion:** `polish` and `bolder` may add a small transition where people
+  would miss a change. No other pass adds any.
+- **Starting points:** icons, colors and components to begin with when a project
+  has none. It installs nothing without a yes.
+
 The rules added for these end with an ID, such as `[c3]`.
 [evidence.md](skills/design-pass/references/evidence.md) gives each one's source
 and says how strong it is.
@@ -117,9 +133,10 @@ and says how strong it is.
 ## 🚧 Limits
 
 - **It stays in the target.** It suggests changes to shared components and
-  tokens that would affect other screens, but doesn't make them.
+  tokens that would affect other screens, but doesn't make them unless you ask
+  for a theme.
 - **Web interfaces only.** There's no native iOS or Android guidance.
-- **It doesn't** plan new screens, add animation or make image mockups.
+- **It doesn't** plan new screens, design animations or make image mockups.
 - **It can't tell you a page is accessible.** It reports what it checked and
   what it didn't. Trying a real screen reader, voice control and a real phone
   still takes a person.
@@ -179,6 +196,43 @@ report.
   screen said what wasn't tested, against 1 of 4 without it.
 - **This is a small trial too.** The rules' author made both screens, and Claude
   counted the edits without knowing which version made them.
+
+### 🌗 What themes and options add
+
+A fifth trial, also in December 2026, tested the rules on themes, motion,
+starting points and showing options. It polished the fourth trial's faulty
+screen again, and a new screen with no faults. That one was ready only when a
+fresh Claude session, asked to look for faults, found none, on the seventh try.
+
+| Version                | Faults handled, of 15 | Edits nobody needed, a run |
+| ---------------------- | --------------------- | -------------------------- |
+| With these rules       | 14, 14, 14 and 13     | 0, 0, 1 and 0              |
+| Before they were added | 14, 14, 14 and 13     | 0, 0, 0 and 0              |
+| Without the skill      | not run               | 2 and 5                    |
+
+- **These rules don't catch more faults.** They do add new kinds of request.
+- **Dark themes worked in 2 of 2 runs.** Each showed three options and waited
+  for a pick. The theme it then built was readable on every screen checked, and
+  the light theme kept its colors, except for people who ask for more contrast.
+- **Options worked in 3 of 3 runs.** A request for options got three and changed
+  no project file, even when the run was stopped partway. A small label fix got
+  none.
+- **It missed one of its bars.** Asked to add icons, one run downloaded them
+  without a yes. The rule now covers copied files too, and one more run with the
+  new wording asked first.
+- **Nothing tested added motion.** No run added any.
+- **Three rules changed after the trial, and those changes are untested.** For
+  people who ask for more contrast, both runs strengthened the light theme too;
+  now only the new theme changes. The other two let a request for options win
+  for a small fix and in an unattended run.
+- **It loaded when it should** on 16 of 16 requests, and stayed out of 16 of 16
+  others.
+- **Rules Claude already follows were left out.** In 12 practice runs without
+  the skill, it fixed mixed icons, slow motion and three other planted faults
+  every time. [The record](docs/decisions/rules-left-out.md) has the details.
+  The rules were written after that practice, so they could lean towards it.
+- **This is a small trial too.** The rules' author made the screens, and Claude
+  counted the needless edits without knowing which version made them.
 
 ## 🧪 Checks
 

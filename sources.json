@@ -9,7 +9,7 @@
     "Body text runs 45 to 75 characters. Upstream gives 65 to 75 in one file and 45 to 75 in another.",
     "Three surface types, not four: portfolios and galleries follow the marketing defaults.",
     "Captures go in a temporary folder, never in the project.",
-    "No pass adds motion. Quieter and polish may shorten or remove what exists.",
+    "Only polish and bolder may add motion, and only a small transition for feedback or a change of state. Quieter and polish may shorten or remove what exists.",
     "Review runs as a pass of its own, or when the user accepts the offer after polish, with no scores, personas file or stored history.",
     "The line-break section of upstream's typeset, which credits Matthew Butterick, isn't used.",
     "Rules that end with an ID, in any file, are this project's own, from the sources in references/evidence.md. The credit on an adapted file doesn't cover them."
@@ -61,6 +61,9 @@
         "skill/reference/layout.md": "714ebf1010f922d9c54fee018879c62127f45c7b"
       }
     },
+    "references/options.md": {
+      "original": "Showing two or three options before a bigger change, and what happens after the pick."
+    },
     "references/polish.md": {
       "took": "Triage by severity, classing each inconsistency by cause, and refining without redesigning.",
       "upstream": {
@@ -80,6 +83,12 @@
         "skill/reference/critique-rubric.md": "525c60a3ba8b3edbcbcf1fb0de1104eb8168d2cf",
         "skill/reference/critique.md": "7d19a81a3c9df5fae1abf13240ee0f00efaef209"
       }
+    },
+    "references/starting-points.md": {
+      "original": "What to start from when a project has no icons, palette, components or scale."
+    },
+    "references/themes.md": {
+      "original": "Light and dark themes, the switch between them, and adding one."
     },
     "references/typeset.md": {
       "took": "Type roles, reading comfort, stress cases and careful font loading.",
