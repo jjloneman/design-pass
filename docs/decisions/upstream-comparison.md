@@ -25,8 +25,9 @@ sources:
   - id: wording-script
     resource: ../../scripts/check-wording.ts
     title: "The rule for what differs"
-status: draft
+status: stable
 generated: { by: "claude-code/claude-opus-5-6", at: "2026-12-24T12:45:11Z" }
+verified: { by: "human:jjloneman", at: "2026-12-24T12:52:49Z" }
 ---
 
 # How the skill hears about newer Impeccable releases
