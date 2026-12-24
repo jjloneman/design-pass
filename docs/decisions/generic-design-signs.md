@@ -18,7 +18,7 @@ sources:
     title: "The skill"
 status: stable
 generated: { by: "claude-code/claude-opus-5-6", at: "2026-12-23T15:43:05Z" }
-verified: { by: "human:jjloneman", at: "2026-12-23T16:11:51Z" }
+verified: { by: "human:jjloneman", at: "2026-12-24T00:20:04Z" }
 ---
 
 # When a sign of generic design may be removed
