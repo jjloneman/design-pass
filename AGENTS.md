@@ -25,6 +25,9 @@ editing.
   `*.test.ts`. Node runs them directly, so use only TypeScript it can strip, and
   name the `.ts` file in imports.
 - `docs/decisions/` says why things are the way they are.
+- `.github/workflows/upstream.yml` compares `sources.json` with Impeccable's
+  newest release each month, and keeps one issue listing what changed
+  ([why](docs/decisions/upstream-comparison.md)).
 - `.github/rulesets/main.json` is a copy of the rules that protect `main`.
 
 ## Rules for the skill
@@ -58,6 +61,19 @@ These bind every change to `skills/` or `sources.json`.
   people copy that folder alone.
 - **Prettier doesn't wrap Markdown there,** since wrapping breaks the credit
   lines and the description. Wrap its prose by hand at 80 columns.
+
+## Taking a newer Impeccable release
+
+`pnpm compare:upstream` lists what changed. Decide on each change by hand, then
+move every copy of the release in one pull request, even when nothing was taken:
+
+- **`sources.json`:** the release, the commit, the hash of each file used, and
+  the ignored files. List each new file as used or ignored, and drop ignored
+  ones that are gone, which only `pnpm check:wording` reports.
+- **The credit line** of every adapted file.
+- **Both copies of `NOTICE.md`,** and the credits in `README.md`.
+- **`scripts/allowed-phrases.json`:** drop each phrase `pnpm check:wording` says
+  isn't needed any more.
 
 ## Guardrails
 

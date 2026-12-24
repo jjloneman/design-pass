@@ -76,6 +76,7 @@
     "check:evidence": "node scripts/check-evidence.ts",
     "check:format": "node scripts/check-format.ts",
     "check:wording": "node scripts/fetch-upstream.ts && node scripts/check-wording.ts .impeccable",
+    "compare:upstream": "node scripts/compare-upstream.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --cache --cache-strategy content",

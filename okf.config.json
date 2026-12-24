@@ -65,6 +65,7 @@
           "passes",
           "permission",
           "research",
+          "schedule",
           "scope",
           "semver",
           "slash-command",
