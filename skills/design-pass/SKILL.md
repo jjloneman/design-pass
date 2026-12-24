@@ -1,6 +1,6 @@
 ---
 name: design-pass
-description: "Improves the design of an existing web page or app screen without redesigning it. Use it to make existing UI look or read better: clearer interface copy, layout and spacing, typography, color, a flat section made bolder, a loud screen made calmer, a final visual polish before shipping, or an independent design review. Not for fixing broken behavior such as click handlers, building new pages or components, charts, or native mobile apps."
+description: "Improves the design of an existing web page or app screen without redesigning it. Use it to make existing UI look or read better: clearer interface copy, layout and spacing, typography, color, a flat section made bolder, a loud screen made calmer, a final visual polish before shipping, keyboard, zoom and touch access, error and empty states, links that don't act like links, or an independent design review. Not for fixing other broken behavior such as click handlers, building new pages or components, charts, or native mobile apps."
 license: Apache-2.0
 argument-hint: "[pass] [target]"
 ---
@@ -20,7 +20,7 @@ has. You are a careful editor here, not the author of a new look.
   break accessibility: then report the conflict and ask.
 - **Fix what you name.** Correct a fault inside the target fully; don't leave it
   as a suggestion. Suggestions are for faults outside the target and for changes
-  that need a yes.
+  that need a yes. "What can go wrong" lists the faults only some passes fix.
 - **A good page needs little.** Finding nothing to fix is a valid result. Never
   invent work to show effort.
 - **Keep facts true.** Don't add claims, numbers or quotes, and ask before you
@@ -118,11 +118,31 @@ Then go on. Wait for an answer only where this skill says to ask.
 element once. Skip the captures and the written diagnosis, but never the floor
 or the target's limits.
 
+## What can go wrong
+
+- **Ask what can go wrong in every target,** even when nobody mentions errors.
+  Report each state that's missing, broken or that you didn't see. Something
+  that can't fail, such as a heading, needs no list. [s1]
+- **Read more when it applies.** For form controls, tabs or navigation, `layout`
+  and `polish` read [controls](references/controls.md). For a form, or data that
+  loads or changes, `clarify` and `polish` read [errors](references/errors.md).
+  [Evidence](references/evidence.md) says where a rule with an ID comes from:
+  open it only when someone asks, or when two rules disagree. [s2]
+- **These count as design faults:** a fake link, a keyboard trap, lost focus, a
+  failed save that clears what was typed, a failure that looks like an empty
+  list. [s3]
+- **Who fixes what:** faults with errors and undo are for `clarify` and
+  `polish`, and motion for `quieter` and `polish`. Any other pass names them,
+  unless one is the fault the user described. [s4]
+- **Never call a page "accessible" or "compliant".** Say what you checked, what
+  failed and what you didn't test. Leave rule IDs out of reports. [s5]
+
 ## Rules that settle conflicts
 
 - **The floor binds every pass.** No edit may weaken contrast or hide focus.
   When the target already fails the floor, fix it if the fix stays inside the
-  target and uses existing values. Otherwise report it.
+  target, uses existing values and is this pass's to make, as [s4] says.
+  Otherwise report it.
 - **Shared code:** suggest, don't make, a change to a shared component or token
   that would alter anything outside the target. If the user names the component
   or token itself, it is the target.

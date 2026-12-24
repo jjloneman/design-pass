@@ -24,6 +24,51 @@ Test these on the target after editing, in each theme and state it has.
 - **Structure:** headings keep their order, inputs keep their labels, and images
   keep their alternative text.
 
+## Access and browser behavior
+
+No edit may break one of these. Every pass fixes a failure here when it's inside
+the target.
+
+- **Keyboard:** whatever a mouse can do, the keys can too. Nothing traps them,
+  and Escape closes a menu or dialog. [f1]
+- **Focus after a change:** it goes into what opened, then back to what opened
+  it. When that's gone or was redrawn, it goes to the control's new copy, the
+  next item or the nearest heading. It never drops back to the page's start.
+  [f2]
+- **Sticky bars** never cover the control that has focus. [f3]
+- **At 320px wide,** which is 400% zoom on a 1280px screen, everything still
+  fits. Only things like tables and maps may scroll sideways. [f4]
+- **Pinch to zoom works.** No `user-scalable=no`, `maximum-scale` or
+  `touch-action: none`. A slider, a drag handle or a signature box takes
+  `touch-action: pinch-zoom` instead. Only a map or canvas with its own pinch
+  keeps `none`, and it also needs plus and minus buttons. When the block is in
+  shared code, put it first in the report with its one-line fix, and ask. [f5]
+- **Going somewhere takes a real link** with a real address, so people can copy
+  it or open it in a new tab. Doing something here takes a button. Replace a
+  fake with the real one and keep its looks. [f6]
+- **Cmd-click, Ctrl-click and middle-click** stay the browser's, even where the
+  app handles its own navigation. [f7]
+- **Size:** a control is at least 24px each way, or has that much room to
+  itself. [f8]
+- **Dragging** is never the only way to do something. [f9]
+- **Sign-in fields** accept pasting and password managers. [f10]
+- **Icons:** a button with only an icon has a name, and an icon that's there for
+  looks is hidden from screen readers. [f11]
+
+## Errors, stored data and motion
+
+No edit may break one of these either. `SKILL.md` says which passes fix them.
+
+- **An error is written in words.** It says which item is wrong and what would
+  put it right, and takes focus or is announced to screen readers. [f12]
+- **A failed save or submit** keeps everything the person typed, but never sends
+  a password or card security code back in the page. [f13]
+- **Paying, agreeing to terms, or changing or deleting stored data** can be
+  undone, is checked for mistakes first, or asks for a yes. [f14]
+- **Motion** that's there already obeys `prefers-reduced-motion`. [f15]
+- **Motion that starts by itself** and runs past 5 seconds can be paused, and
+  no flashing is faster than three times a second. [f16]
+
 ## Signs of generic design
 
 These show up when nobody made a choice. Don't add them. One that causes the
