@@ -205,6 +205,12 @@ run alone:
   recorded commit, and lists any five words in a row the skill shares with it.
   The first run downloads that commit, about 13 megabytes, into `.impeccable/`,
   which git ignores.
+- **Upstream:** `pnpm compare:upstream` lists what changed in Impeccable's
+  newest release among the files this skill draws on, and any new files.
+  `pnpm check` leaves it out.
+  - A workflow runs it on the 1st of each month and keeps
+    [one issue](docs/decisions/upstream-comparison.md) up to date. Nothing in
+    the skill changes on its own.
 - **Tests:** `pnpm test` tests the scripts.
 
 [AGENTS.md](AGENTS.md) has the rules for a change, and

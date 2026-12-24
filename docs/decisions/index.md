@@ -10,6 +10,10 @@ okf_version: "0.3"
 - [How far a pass goes on errors and undo](error-states.md) - Every pass asks
   what can go wrong in its target, but only `clarify` and `polish` fix what they
   find, and anything that needs server work is suggested rather than faked.
+- [How the skill hears about newer Impeccable releases](upstream-comparison.md) -
+  Once a month a workflow compares the Impeccable files the skill draws on with
+  the newest finished release, and keeps one issue listing what changed; a
+  person decides what to take.
 - [The skill ships for staying in its target](scope-over-looks.md) - The skill
   is offered for keeping an edit inside the part of the page the user named, not
   for better-looking results, since three trials showed the first and not the
