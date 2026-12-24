@@ -98,7 +98,10 @@ const LETTERS: Readonly<Record<string, string>> = {
   "references/controls.md": "c",
   "references/errors.md": "e",
   "references/floor.md": "f",
+  "references/options.md": "o",
   "references/review.md": "r",
+  "references/starting-points.md": "p",
+  "references/themes.md": "t",
   "SKILL.md": "s",
 };
 

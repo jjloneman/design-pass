@@ -45,8 +45,9 @@ These bind every change to `skills/` or `sources.json`.
   ([why](docs/decisions/rule-sources.md)). `pnpm check:evidence` checks both.
   - A rule is a top-level bullet or a table row. Its ID comes before any nested
     bullets.
-  - The letter says which file: `c` controls, `e` errors, `f` floor, `r` review,
-    `s` `SKILL.md` and `w` clarify.
+  - The letter says which file: `c` controls, `e` errors, `f` floor, `o`
+    options, `p` starting points, `r` review, `s` `SKILL.md`, `t` themes and `w`
+    clarify.
   - In an adapted file, put new rules under a heading of their own, since every
     rule in a section needs an ID once one has it.
   - Read the source again when you add or change a rule, and update its date, in
