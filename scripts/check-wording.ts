@@ -23,6 +23,36 @@ import {
 } from "./check-format.ts";
 import { runScript } from "./run-script.ts";
 
+/** How the files upstream has differ from what `sources.json` records. */
+export type SourceChanges = {
+  /** Upstream paths that are neither used nor ignored. */
+  readonly added: readonly string[];
+
+  /** Uses whose upstream file has another hash. */
+  readonly changed: readonly SourceUse[];
+
+  /** Ignored paths listed again, as used or as ignored. */
+  readonly doubled: readonly string[];
+
+  /** Ignored paths upstream doesn't have. */
+  readonly gone: readonly string[];
+
+  /** Uses whose upstream file isn't there. */
+  readonly removed: readonly SourceUse[];
+};
+
+/** One skill file's use of one upstream file. */
+export type SourceUse = {
+  /** The skill file, by its path inside the skill folder. */
+  readonly file: string;
+
+  /** The recorded git blob hash. */
+  readonly hash: string;
+
+  /** The upstream file's path. */
+  readonly source: string;
+};
+
 /** The exit code for "couldn't check", so it never reads as a pass. */
 const EXIT_UNCHECKED = 2;
 
@@ -50,38 +80,23 @@ export function checkWording(clone: string, root: string): string[] {
     throw new Error(`no files under ${sources.upstream.tree} at the commit`);
   }
 
-  const used = new Set<string>();
+  const hashes = new Map(
+    [...upstream].map(([file, { hash }]) => [file, hash] as const)
+  );
+  const { added, changed, doubled, gone, removed } = compareSources(
+    sources,
+    hashes
+  );
 
-  for (const [file, { upstream: recorded }] of Object.entries(sources.files)) {
-    // An original file records no upstream paths, but its wording is still
-    // compared below.
-    for (const [source, hash] of Object.entries(recorded ?? {})) {
-      used.add(source);
-
-      if (upstream.get(source)?.hash !== hash) {
-        problems.push(`sources.json: ${file}: wrong path or hash: ${source}`);
-      }
-    }
-  }
-
-  const ignored = sources.ignored.flatMap(({ paths }) => paths);
-  const accounted = [...used, ...ignored];
-
-  for (const file of upstream.keys()) {
-    if (!accounted.includes(file)) {
-      problems.push(`sources.json: neither used nor ignored: ${file}`);
-    }
-  }
-
-  for (const file of new Set(ignored)) {
-    if (!upstream.has(file)) {
-      problems.push(`sources.json: ignores a missing file: ${file}`);
-    }
-
-    if (accounted.indexOf(file) !== accounted.lastIndexOf(file)) {
-      problems.push(`sources.json: listed more than once: ${file}`);
-    }
-  }
+  problems.push(
+    ...[...changed, ...removed].map(
+      ({ file, source }) =>
+        `sources.json: ${file}: wrong path or hash: ${source}`
+    ),
+    ...added.map((file) => `sources.json: neither used nor ignored: ${file}`),
+    ...gone.map((file) => `sources.json: ignores a missing file: ${file}`),
+    ...doubled.map((file) => `sources.json: listed more than once: ${file}`)
+  );
 
   const runs = collectRuns([...upstream.values()].map(({ text }) => text));
   const phrases = Object.keys(allowed);
@@ -143,6 +158,41 @@ export function collectRuns(texts: readonly string[]): Set<string> {
   }
 
   return runs;
+}
+
+/**
+ * Compares what `sources.json` records with the files upstream has, which is
+ * the one rule for what differs, for every script that asks.
+ *
+ * @param sources - The parsed `sources.json`.
+ * @param hashes - Each upstream file's git blob hash, by its path.
+ */
+export function compareSources(
+  sources: Sources,
+  hashes: ReadonlyMap<string, string>
+): SourceChanges {
+  // An original file records no upstream paths, so it has none to compare.
+  const uses = Object.entries(sources.files).flatMap(([file, { upstream }]) =>
+    Object.entries(upstream ?? {}).map(([source, hash]) => ({
+      file,
+      hash,
+      source,
+    }))
+  );
+  const ignored = sources.ignored.flatMap(({ paths }) => paths);
+  const accounted = [...new Set(uses.map(({ source }) => source)), ...ignored];
+
+  return {
+    added: [...hashes.keys()].filter((file) => !accounted.includes(file)),
+    changed: uses.filter(
+      ({ hash, source }) => hashes.has(source) && hashes.get(source) !== hash
+    ),
+    doubled: [...new Set(ignored)].filter(
+      (file) => accounted.indexOf(file) !== accounted.lastIndexOf(file)
+    ),
+    gone: [...new Set(ignored)].filter((file) => !hashes.has(file)),
+    removed: uses.filter(({ source }) => !hashes.has(source)),
+  };
 }
 
 /**
