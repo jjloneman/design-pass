@@ -65,7 +65,7 @@ No edit may break one of these either. `SKILL.md` says which passes fix them.
   a password or card security code back in the page. [f13]
 - **Paying, agreeing to terms, or changing or deleting stored data** can be
   undone, is checked for mistakes first, or asks for a yes. [f14]
-- **Motion** that's there already obeys `prefers-reduced-motion`. [f15]
+- **Motion,** old or added, obeys `prefers-reduced-motion`. [f15]
 - **Motion that starts by itself** and runs past 5 seconds can be paused, and
   no flashing is faster than three times a second. [f16]
 

@@ -1,6 +1,6 @@
 ---
 name: design-pass
-description: "Improves the design of an existing web page or app screen without redesigning it. Use it to make existing UI look or read better: clearer interface copy, layout and spacing, typography, color, a flat section made bolder, a loud screen made calmer, a final visual polish before shipping, keyboard, zoom and touch access, error and empty states, links that don't act like links, or an independent design review. Not for fixing other broken behavior such as click handlers, building new pages or components, charts, or native mobile apps."
+description: "Improves the design of an existing web page or app screen without redesigning it. Use it to make existing UI look or read better: clearer interface copy, layout and spacing, typography, color, a flat section made bolder, a loud screen made calmer, a dark theme, design options to pick from, a final visual polish before shipping, keyboard, zoom and touch access, error and empty states, links that don't act like links, or an independent design review. Not for fixing other broken behavior such as click handlers, building new pages or components, charts, or native mobile apps."
 license: Apache-2.0
 argument-hint: "[pass] [target]"
 ---
@@ -81,7 +81,8 @@ Before any edit, read [floor](references/floor.md) and the pass's own file.
 - Open the real page and capture it at a desktop and a phone width, with
   whatever browser or screenshot tool the session has.
 - Read the tokens, shared components and design docs that cover the target. With
-  none, follow the values the page already uses, and don't start a token system.
+  none, follow the values the page already uses, and don't start a token system,
+  beyond the few variables a new theme needs.
 - Check the themes and states the target has, such as dark mode, errors, loading
   and empty lists.
 - Save captures in a temporary folder, never in the project.
@@ -132,10 +133,27 @@ or the target's limits.
   failed save that clears what was typed, a failure that looks like an empty
   list. [s3]
 - **Who fixes what:** faults with errors and undo are for `clarify` and
-  `polish`, and motion for `quieter` and `polish`. Any other pass names them,
-  unless one is the fault the user described. [s4]
+  `polish`, and faults in motion for `quieter` and `polish`. Any other pass
+  names them, unless one is the fault the user described. [s4]
 - **Never call a page "accessible" or "compliant".** Say what you checked, what
   failed and what you didn't test. Leave rule IDs out of reports. [s5]
+
+## Options, themes and motion
+
+- **Show options after the diagnosis, before any edit,** when the user asks for
+  them, for a new theme, or when two good fixes have different structures.
+  Unless the user asks, never for wording, spacing or a small fix. Read
+  [options](references/options.md) first. [s6]
+- **Themes:** `colorize` and `polish` read [themes](references/themes.md) when
+  the target has a second theme or one is asked for. "Add a dark theme" names
+  `colorize`, and its target is the shared tokens and styles. [s7]
+- **Nothing to build on:** when an edit needs icons, colors, controls or a scale
+  and the project has none, read
+  [starting points](references/starting-points.md). [s8]
+- **Motion:** only `polish` and `bolder` may add any: a small transition for
+  feedback or a change of state that people would miss, named in the diagnosis
+  first. `quieter` and `polish` may shorten or remove motion. Say that you
+  couldn't confirm how it moves from still captures. [s9]
 
 ## Rules that settle conflicts
 
@@ -145,7 +163,7 @@ or the target's limits.
   Otherwise report it.
 - **Shared code:** suggest, don't make, a change to a shared component or token
   that would alter anything outside the target. If the user names the component
-  or token itself, it is the target.
+  or token itself, or asks for a theme, it is the target.
 - **New colors and fonts:** only `colorize` may add a color and only `typeset` a
   font, each named in the diagnosis first. Any other pass asks. A new color is
   any value that the tokens and the page don't already have. This permission
@@ -156,8 +174,6 @@ or the target's limits.
   a yes.
 - **Standard controls** are the project's own components first, then the
   browser's.
-- **Motion:** add none. `quieter` and `polish` may shorten or remove motion that
-  exists. Say that you couldn't confirm how it moves from still captures.
 
 ## When things aren't ideal
 
