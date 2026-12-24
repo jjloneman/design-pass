@@ -1,6 +1,6 @@
 {
   "name": "design-pass",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "🎨 An agent skill that improves an existing UI without redesigning it",
   "author": {
     "name": "JJ Loneman",
