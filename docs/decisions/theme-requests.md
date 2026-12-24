@@ -16,8 +16,9 @@ sources:
   - id: themes
     resource: ../../skills/design-pass/references/themes.md
     title: "The theme rules"
-status: draft
+status: stable
 generated: { by: "claude-code/claude-opus-5-6", at: "2026-12-24T16:41:21Z" }
+verified: { by: "human:jjloneman", at: "2026-12-24T16:54:34Z" }
 ---
 
 # What a theme request may change

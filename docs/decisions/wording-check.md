@@ -20,7 +20,7 @@ sources:
     title: "The wording check"
 status: stable
 generated: { by: "claude-code/claude-opus-5-6", at: "2026-12-23T15:56:24Z" }
-verified: { by: "human:jjloneman", at: "2026-12-24T12:52:49Z" }
+verified: { by: "human:jjloneman", at: "2026-12-24T16:54:34Z" }
 ---
 
 # How CI gets Impeccable's files

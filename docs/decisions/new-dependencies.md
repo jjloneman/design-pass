@@ -13,8 +13,9 @@ sources:
   - id: starting-points
     resource: ../../skills/design-pass/references/starting-points.md
     title: "The starting points"
-status: draft
+status: stable
 generated: { by: "claude-code/claude-opus-5-6", at: "2026-12-24T15:23:06Z" }
+verified: { by: "human:jjloneman", at: "2026-12-24T16:54:34Z" }
 ---
 
 # When a pass may bring in an icon set or library

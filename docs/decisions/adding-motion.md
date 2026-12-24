@@ -13,8 +13,9 @@ sources:
   - id: skill
     resource: ../../skills/design-pass/SKILL.md
     title: "The skill"
-status: draft
+status: stable
 generated: { by: "claude-code/claude-opus-5-6", at: "2026-12-24T14:20:58Z" }
+verified: { by: "human:jjloneman", at: "2026-12-24T16:54:34Z" }
 ---
 
 # When a pass may add motion
