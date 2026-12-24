@@ -253,6 +253,23 @@ test("a file sources.json doesn't know", () => {
   );
 });
 
+test("an original file needs no credit, and can't have one", () => {
+  const file = path.join(root, "skills/design-pass/references/apps.md");
+
+  edit(
+    "sources.json",
+    /"references\/apps\.md": \{[^}]*\}\s*\}/u,
+    '"references/apps.md": { "original": "Rules for app screens." }'
+  );
+
+  expect(checkFormat(root)).toEqual([
+    "references/apps.md: marked original, but credits upstream",
+  ]);
+
+  writeFileSync(file, "# Apps\n");
+  expect(checkFormat(root)).toEqual([]);
+});
+
 test("license copies must be real and equal", () => {
   edit("NOTICE.md", "# Notice", "# Changed");
 

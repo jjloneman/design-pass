@@ -41,13 +41,43 @@ export type Sources = {
   };
 };
 
-/** What `sources.json` records about one file of the skill. */
-type LocalSource = {
+/** What `sources.json` records about a file adapted from upstream. */
+type AdaptedSource = {
+  /** Never set, so an entry can't be both adapted and original. */
+  readonly original?: never;
+
   /** What the file takes from its upstream sources. */
   readonly took: string;
 
   /** Each upstream path it draws on, with that file's git blob hash. */
   readonly upstream: Readonly<Record<string, string>>;
+};
+
+/** What `sources.json` records about one file of the skill. */
+type LocalSource = AdaptedSource | OriginalSource;
+
+/** What `sources.json` records about a file that draws on nothing upstream. */
+type OriginalSource = {
+  /** What the file holds. */
+  readonly original: string;
+
+  /** Never set, since it takes nothing from upstream. */
+  readonly took?: never;
+
+  /** Never set, for the same reason. */
+  readonly upstream?: never;
+};
+
+/** An entry of `sources.json` before anything has checked it. */
+type UncheckedSource = {
+  /** What an original file holds, if it's marked as one. */
+  readonly original?: string;
+
+  /** What an adapted file takes from upstream, if it says. */
+  readonly took?: string;
+
+  /** Each upstream path and hash, if it lists any. */
+  readonly upstream?: Readonly<Record<string, string>>;
 };
 
 /** Matches an adapted file's last line, capturing its `release` and `list`. */
@@ -60,6 +90,9 @@ export const CREDIT_LINE = new RegExp(
   ].join(""),
   "u"
 );
+
+/** How any credit to upstream starts, even one with a mistake in it. */
+const CREDIT_START = "_Adapted and modified from Impeccable";
 
 /** The one Claude Code field the skill adds to the specification's. */
 const EXTRA_FIELD = "argument-hint";
@@ -99,13 +132,11 @@ const SPEC_FIELDS: readonly string[] = [
  */
 export function checkFormat(root: string): string[] {
   const skillFolder = path.join(root, "skills/design-pass");
-  const sources = JSON.parse(
-    readFileSync(path.join(root, "sources.json"), "utf8")
-  ) as Sources;
-  const problems: string[] = [];
+  const sources = readSources(root);
+  const problems = findSourceProblems(sources);
   const files = listFiles(skillFolder);
   const legal = ["LICENSE", "NOTICE.md"];
-  const adapted = files.filter((file) => !legal.includes(file));
+  const written = files.filter((file) => !legal.includes(file));
 
   for (const file of legal) {
     const copy = path.join(skillFolder, file);
@@ -119,24 +150,57 @@ export function checkFormat(root: string): string[] {
     }
   }
 
-  if (adapted.join() !== Object.keys(sources.files).sort().join()) {
+  if (written.join() !== Object.keys(sources.files).sort().join()) {
     problems.push("sources.json: its files aren't the skill's files");
   }
 
-  for (const file of adapted) {
+  for (const file of written) {
     problems.push(...checkMarkdown({ file, skillFolder, sources }));
   }
 
   const skill = readFileSync(path.join(skillFolder, "SKILL.md"), "utf8");
   const linked = findLocalLinks(skill).map((target) => path.normalize(target));
 
-  for (const file of adapted) {
+  for (const file of written) {
     if (file !== "SKILL.md" && !linked.includes(file)) {
       problems.push(`${file}: SKILL.md doesn't link it`);
     }
   }
 
   return [...checkFrontmatter(skill, path.basename(skillFolder)), ...problems];
+}
+
+/**
+ * Lists each file `sources.json` marks as neither original nor adapted, or as
+ * both, so every script that reads the marks rejects the same ones.
+ *
+ * @param sources - The parsed `sources.json`.
+ */
+export function findSourceProblems(sources: Sources): string[] {
+  // The file is read from disk, so an entry may lack what its type promises.
+  const entries: Readonly<Record<string, UncheckedSource>> = sources.files;
+
+  return Object.entries(entries)
+    .filter(([, { original, took, upstream }]) =>
+      original === undefined
+        ? !took?.trim() || Object.keys(upstream ?? {}).length === 0
+        : original.trim() === "" || took !== undefined || upstream !== undefined
+    )
+    .map(
+      ([file]) =>
+        `sources.json: ${file}: needs "original", or "took" and "upstream"`
+    );
+}
+
+/**
+ * Says whether `sources.json` marks a file as drawing on nothing upstream.
+ *
+ * @param source - The file's entry, if it has one.
+ */
+export function isOriginal(
+  source: LocalSource | undefined
+): source is OriginalSource {
+  return source?.original !== undefined;
 }
 
 /**
@@ -201,6 +265,17 @@ export function parseFrontmatter(text: string): {
   }
 
   return { fields, problems };
+}
+
+/**
+ * Reads `sources.json`.
+ *
+ * @param root - The repo's folder.
+ */
+export function readSources(root: string): Sources {
+  return JSON.parse(
+    readFileSync(path.join(root, "sources.json"), "utf8")
+  ) as Sources;
 }
 
 /**
@@ -276,6 +351,16 @@ function checkMarkdown({
     }
   }
 
+  const source = sources.files[file];
+
+  if (isOriginal(source)) {
+    if (lines.some((line) => line.startsWith(CREDIT_START))) {
+      problems.push(`${file}: marked original, but credits upstream`);
+    }
+
+    return problems;
+  }
+
   const lastLine = body.slice(body.lastIndexOf("\n") + 1);
   const { list, release } = CREDIT_LINE.exec(lastLine)?.groups ?? {};
 
@@ -288,7 +373,7 @@ function checkMarkdown({
   }
 
   const credited = list.replaceAll("`", "").split(", ").sort().join(", ");
-  const recorded = Object.keys(sources.files[file]?.upstream ?? {})
+  const recorded = Object.keys(source?.upstream ?? {})
     .sort()
     .join(", ");
 

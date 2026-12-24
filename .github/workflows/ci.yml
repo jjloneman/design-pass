@@ -79,6 +79,7 @@ jobs:
 
       - uses: jjloneman/jj-kit/actions/setup@e9d58c9565edc4ec2af2ec43e6e1b3497bcedcca # setup@0.2.0
       - run: pnpm check:format
+      - run: pnpm check:evidence
 
   test:
     name: 🧪 Tests
