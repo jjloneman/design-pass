@@ -18,7 +18,9 @@ editing.
 - `skills/design-pass/` is the skill, and all that people install: `SKILL.md`,
   `references/`, and its own `LICENSE` and `NOTICE.md`.
 - `sources.json` lists what each skill file draws on in Impeccable, by commit
-  and file hash, plus deliberate differences and ignored files.
+  and file hash, plus deliberate differences and ignored files. A file that
+  draws on nothing there has `"original": "<what it holds>"` in place of `took`
+  and `upstream`.
 - `scripts/` holds the repo's scripts, with each one's tests beside it as
   `*.test.ts`. Node runs them directly, so use only TypeScript it can strip, and
   name the `.ts` file in imports.
@@ -33,8 +35,19 @@ These bind every change to `skills/` or `sources.json`.
   `pnpm check:wording` fails on any five words in a row it shares, unless
   `scripts/allowed-phrases.json` lists them with a reason.
 - **Only read Impeccable's files.** Never run its program, installer or hooks.
-- **Keep each skill file's last line, its credit,** on one line and matching
-  `sources.json`.
+- **Keep an adapted file's last line, its credit,** on one line and matching
+  `sources.json`. An original file has no credit.
+- **End each rule this project adds with an ID,** such as `[c3]`, and list the
+  ID beside its source in `references/evidence.md`
+  ([why](docs/decisions/rule-sources.md)). `pnpm check:evidence` checks both.
+  - A rule is a top-level bullet or a table row. Its ID comes before any nested
+    bullets.
+  - The letter says which file: `c` controls, `e` errors, `f` floor, `r` review,
+    `s` `SKILL.md` and `w` clarify.
+  - In an adapted file, put new rules under a heading of their own, since every
+    rule in a section needs an ID once one has it.
+  - Read the source again when you add or change a rule, and update its date, in
+    UTC.
 - **Keep both copies of `LICENSE`, and of `NOTICE.md`, identical.** Prettier
   wraps the root `NOTICE.md` but not the skill's, so check with
   `pnpm check:format` after editing them.
@@ -63,8 +76,8 @@ These bind every change to `skills/` or `sources.json`.
   report rather than turning a rule off.
 - **Document every function, type and constant,** and comment only on why.
 - **A script exports a `main` that takes its arguments and returns its exit
-  code,** and ends with `runScript(import.meta.url, main)`, so tests can call
-  it.
+  code,** or a promise of it, and ends with `runScript(import.meta.url, main)`,
+  so tests can call it.
 - **Coverage stays at 100%.** A branch no test can reach is code to delete,
   never one to ignore with a comment.
 - **Tests use temporary folders and made-up data,** never the network.
